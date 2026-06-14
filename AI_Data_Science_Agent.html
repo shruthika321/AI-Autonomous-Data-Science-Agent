@@ -1,0 +1,389 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-mono,'Courier New',monospace);background:transparent}
+.nb{max-width:860px;padding:1rem 0}
+.nb-header{display:flex;align-items:center;gap:12px;padding:1rem 1.25rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:1rem}
+.nb-logo{width:32px;height:32px;background:#534AB7;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:500;flex-shrink:0}
+.nb-title{font-size:15px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans)}
+.nb-sub{font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)}
+.kernel-dot{width:8px;height:8px;border-radius:50%;background:#1D9E75;margin-left:auto;flex-shrink:0}
+.kernel-label{font-size:11px;color:var(--color-text-secondary);font-family:var(--font-sans)}
+
+.upload-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:2.5rem;text-align:center;background:var(--color-background-secondary);cursor:pointer;transition:border-color 0.2s}
+.upload-zone:hover{border-color:#7F77DD}
+.upload-zone i{font-size:32px;color:var(--color-text-secondary);display:block;margin-bottom:12px}
+.upload-zone p{font-size:14px;color:var(--color-text-secondary);font-family:var(--font-sans)}
+.upload-zone small{font-size:12px;color:var(--color-text-tertiary);font-family:var(--font-sans)}
+#file-input{display:none}
+
+.cell{display:flex;gap:12px;margin-bottom:1rem;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.cell-gutter{width:80px;flex-shrink:0;text-align:right;padding-top:10px}
+.cell-count{font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono)}
+.cell-body{flex:1;min-width:0}
+
+.cell-input{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden}
+.cell-input-header{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.cell-tag{font-size:10px;font-family:var(--font-sans);font-weight:500;padding:2px 8px;border-radius:4px}
+.tag-agent{background:#EEEDFE;color:#3C3489}
+.tag-data{background:#E1F5EE;color:#085041}
+.tag-code{background:#F1EFE8;color:#444441}
+.tag-output{background:#EAF3DE;color:#27500A}
+.tag-model{background:#FAEEDA;color:#633806}
+.tag-error{background:#FCEBEB;color:#791F1F}
+.cell-code{padding:10px 14px;font-size:12px;line-height:1.7;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all;font-family:var(--font-mono)}
+
+.cell-output{margin-top:4px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden}
+.cell-output-body{padding:12px 14px;font-size:12px;line-height:1.7;color:var(--color-text-primary);font-family:var(--font-mono);white-space:pre-wrap;word-break:break-all}
+.cell-output-body.prose{font-family:var(--font-sans);font-size:13px;line-height:1.6}
+
+.spinner{display:inline-block;width:10px;height:10px;border:1.5px solid var(--color-border-secondary);border-top-color:#7F77DD;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:12px 14px}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.metric-val{font-size:20px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans)}
+.metric-lbl{font-size:11px;color:var(--color-text-secondary);font-family:var(--font-sans);margin-top:2px}
+
+.col-table{width:100%;border-collapse:collapse;font-size:12px}
+.col-table th{text-align:left;padding:6px 10px;background:var(--color-background-secondary);color:var(--color-text-secondary);font-weight:500;font-family:var(--font-sans);border-bottom:0.5px solid var(--color-border-tertiary)}
+.col-table td{padding:5px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);font-family:var(--font-mono);font-size:11px}
+.col-table tr:last-child td{border-bottom:none}
+.dtype-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:500}
+
+.bar-wrap{height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle}
+.bar-fill{height:100%;background:#7F77DD;border-radius:4px;transition:width 0.4s}
+.bar-fill.missing{background:#E24B4A}
+
+.prompt-area{display:flex;gap:8px;align-items:flex-end;padding:1rem 1.25rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-top:1rem}
+.prompt-area textarea{flex:1;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-secondary);resize:none;min-height:60px;line-height:1.5}
+.prompt-area textarea:focus{outline:none;border-color:#7F77DD}
+.run-btn{padding:8px 16px;background:#534AB7;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:13px;font-family:var(--font-sans);cursor:pointer;flex-shrink:0;transition:background 0.2s}
+.run-btn:hover{background:#3C3489}
+.run-btn:disabled{background:var(--color-background-secondary);color:var(--color-text-tertiary);cursor:not-allowed}
+
+.insight-block{padding:12px 14px;border-left:2px solid #7F77DD;background:var(--color-background-secondary);margin:4px 14px;border-radius:0 6px 6px 0;font-family:var(--font-sans);font-size:13px;line-height:1.6;color:var(--color-text-primary)}
+
+.task-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-family:var(--font-sans);cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);margin:3px;transition:all 0.15s}
+.task-chip:hover{border-color:#7F77DD;color:#534AB7}
+.task-chips-wrap{display:flex;flex-wrap:wrap;padding:8px 14px}
+
+.progress-bar-wrap{padding:8px 14px}
+.progress-bar{height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#7F77DD,#1D9E75);transition:width 0.5s;border-radius:2px}
+</style>
+
+<h2 class="sr-only">AI Autonomous Data Science Agent — upload a dataset and the agent will analyze, clean, and model it automatically.</h2>
+
+<div class="nb" id="notebook">
+
+<div class="nb-header">
+  <div class="nb-logo">DS</div>
+  <div>
+    <div class="nb-title">AI Data Science Agent</div>
+    <div class="nb-sub">Autonomous analysis · Any dataset · Jupyter-style</div>
+  </div>
+  <div class="kernel-dot" id="kernel-dot"></div>
+  <span class="kernel-label" id="kernel-label">Idle</span>
+</div>
+
+<div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+  <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
+  <p>Drop your CSV or JSON dataset here</p>
+  <small>Supports .csv · .json · .tsv · up to ~5 MB</small>
+</div>
+<input type="file" id="file-input" accept=".csv,.json,.tsv">
+
+<div id="cells"></div>
+
+<div id="quick-tasks" style="display:none">
+  <div class="cell">
+    <div class="cell-gutter"><span class="cell-count">Ask</span></div>
+    <div class="cell-body">
+      <div class="cell-input">
+        <div class="cell-input-header"><span class="cell-tag tag-agent">⚡ Quick tasks</span></div>
+        <div class="task-chips-wrap" id="chips-wrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="prompt-section" style="display:none">
+  <div class="prompt-area">
+    <textarea id="user-prompt" placeholder="Ask the agent anything about your data…&#10;e.g. 'Train a model to predict column X' or 'Find outliers in column Y'" rows="2"></textarea>
+    <button class="run-btn" id="run-btn" onclick="runPrompt()"><i class="ti ti-player-play" aria-hidden="true"></i> Run</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+let csvData = null;
+let columnInfo = [];
+let cellCount = 0;
+let isRunning = false;
+const QUICK_TASKS = [
+  "Perform full EDA and summarize findings",
+  "Detect and handle missing values",
+  "Identify outliers using IQR method",
+  "Suggest the best ML model for this data",
+  "Show correlation between all numeric columns",
+  "Engineer new features from existing columns",
+  "Train a classification/regression model",
+  "Generate a data quality report"
+];
+
+function setKernel(state){
+  const dot = document.getElementById('kernel-dot');
+  const lbl = document.getElementById('kernel-label');
+  if(state==='busy'){dot.style.background='#EF9F27';lbl.textContent='Busy'}
+  else if(state==='done'){dot.style.background='#1D9E75';lbl.textContent='Idle'}
+  else if(state==='error'){dot.style.background='#E24B4A';lbl.textContent='Error'}
+  else{dot.style.background='#1D9E75';lbl.textContent='Idle'}
+}
+
+function addCell(tag, tagClass, codeText, outputHtml, outputClass=''){
+  cellCount++;
+  const cells = document.getElementById('cells');
+  const div = document.createElement('div');
+  div.className = 'cell';
+  div.innerHTML = `
+    <div class="cell-gutter"><span class="cell-count">In [${cellCount}]:</span></div>
+    <div class="cell-body">
+      <div class="cell-input">
+        <div class="cell-input-header"><span class="cell-tag ${tagClass}">${tag}</span></div>
+        <div class="cell-code">${escHtml(codeText)}</div>
+      </div>
+      ${outputHtml ? `<div class="cell-output"><div class="cell-output-body ${outputClass}">${outputHtml}</div></div>` : ''}
+    </div>`;
+  cells.appendChild(div);
+  div.scrollIntoView({behavior:'smooth',block:'end'});
+  return div;
+}
+
+function addLoadingCell(tag, tagClass, codeText){
+  cellCount++;
+  const cells = document.getElementById('cells');
+  const div = document.createElement('div');
+  div.className = 'cell';
+  const id = 'cell-out-'+cellCount;
+  div.innerHTML = `
+    <div class="cell-gutter"><span class="cell-count">In [${cellCount}]:</span></div>
+    <div class="cell-body">
+      <div class="cell-input">
+        <div class="cell-input-header"><span class="cell-tag ${tagClass}">${tag}</span></div>
+        <div class="cell-code">${escHtml(codeText)}</div>
+      </div>
+      <div class="cell-output"><div class="cell-output-body" id="${id}"><span class="spinner"></span>Agent working…</div></div>
+    </div>`;
+  cells.appendChild(div);
+  div.scrollIntoView({behavior:'smooth',block:'end'});
+  return id;
+}
+
+function updateCellOutput(id, html, cls=''){
+  const el = document.getElementById(id);
+  if(el){el.innerHTML=html;if(cls)el.classList.add(cls)}
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function parseCSV(text){
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
+  const rows = lines.slice(1,501).map(l=>{
+    const vals = [];
+    let cur='',inQ=false;
+    for(let c of l){if(c==='"')inQ=!inQ;else if(c===','&&!inQ){vals.push(cur.trim());cur=''}else cur+=c}
+    vals.push(cur.trim());
+    return vals.map(v=>v.replace(/^"|"$/g,''));
+  });
+  return {headers,rows};
+}
+
+function inferType(vals){
+  const nonNull = vals.filter(v=>v!==''&&v!==null&&v!==undefined);
+  if(nonNull.length===0) return 'unknown';
+  const nums = nonNull.filter(v=>!isNaN(Number(v))&&v!=='');
+  if(nums.length/nonNull.length>0.85) return 'numeric';
+  const dates = nonNull.filter(v=>!isNaN(Date.parse(v))&&v.length>4);
+  if(dates.length/nonNull.length>0.7) return 'datetime';
+  return 'string';
+}
+
+function buildColumnInfo(headers, rows){
+  return headers.map((h,i)=>{
+    const vals = rows.map(r=>r[i]||'');
+    const missing = vals.filter(v=>v===''||v==='null'||v==='NA'||v==='NaN'||v==='nan').length;
+    const unique = new Set(vals.filter(v=>v!=='')).size;
+    const dtype = inferType(vals);
+    let mean='—',min='—',max='—';
+    if(dtype==='numeric'){
+      const nums = vals.map(Number).filter(n=>!isNaN(n));
+      if(nums.length){
+        mean = (nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2);
+        min = Math.min(...nums).toFixed(2);
+        max = Math.max(...nums).toFixed(2);
+      }
+    }
+    return {name:h,dtype,missing,missingPct:Math.round(missing/vals.length*100),unique,mean,min,max,total:vals.length};
+  });
+}
+
+async function callClaude(systemPrompt, userMsg){
+  const resp = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:1000,
+      system: systemPrompt,
+      messages:[{role:'user',content:userMsg}]
+    })
+  });
+  const data = await resp.json();
+  return data.content.map(b=>b.text||'').join('');
+}
+
+function buildDataContext(){
+  if(!csvData||!columnInfo.length) return '';
+  const preview = csvData.rows.slice(0,5).map(r=>r.join(',')).join('\n');
+  const colSummary = columnInfo.map(c=>`${c.name} (${c.dtype}, missing:${c.missingPct}%, unique:${c.unique}${c.dtype==='numeric'?`, mean:${c.mean}, min:${c.min}, max:${c.max}`:''})`).join('\n');
+  return `Dataset: ${csvData.headers.length} columns, ${csvData.rows.length} rows\n\nColumns:\n${colSummary}\n\nFirst 5 rows:\n${csvData.headers.join(',')}\n${preview}`;
+}
+
+function renderColumnTable(info){
+  const dtypeColor={numeric:'c-purple',string:'c-teal',datetime:'c-blue',unknown:'c-gray'};
+  const rows = info.map(c=>{
+    const dc = dtypeColor[c.dtype]||'c-gray';
+    const fill = Math.round((1-c.missingPct/100)*100);
+    return `<tr>
+      <td><strong>${escHtml(c.name)}</strong></td>
+      <td><span class="dtype-badge" style="background:${badgeBg(c.dtype)};color:${badgeFg(c.dtype)}">${c.dtype}</span></td>
+      <td>${c.total}</td>
+      <td>${c.unique}</td>
+      <td><span class="bar-wrap"><span class="bar-fill missing" style="width:${c.missingPct}%"></span></span> ${c.missingPct}%</td>
+      <td>${c.dtype==='numeric'?c.mean:'—'}</td>
+      <td>${c.dtype==='numeric'?c.min:'—'}</td>
+      <td>${c.dtype==='numeric'?c.max:'—'}</td>
+    </tr>`;
+  }).join('');
+  return `<table class="col-table"><thead><tr><th>Column</th><th>Type</th><th>Rows</th><th>Unique</th><th>Missing</th><th>Mean</th><th>Min</th><th>Max</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function badgeBg(dt){return{numeric:'#EEEDFE',string:'#E1F5EE',datetime:'#E6F1FB',unknown:'#F1EFE8'}[dt]||'#F1EFE8'}
+function badgeFg(dt){return{numeric:'#3C3489',string:'#085041',datetime:'#0C447C',unknown:'#444441'}[dt]||'#444441'}
+
+function renderMetrics(headers, rows){
+  const items=[
+    {val:rows.length,lbl:'Rows'},
+    {val:headers.length,lbl:'Columns'},
+    {val:columnInfo.filter(c=>c.dtype==='numeric').length,lbl:'Numeric'},
+    {val:columnInfo.filter(c=>c.dtype==='string').length,lbl:'Categorical'},
+    {val:columnInfo.filter(c=>c.missingPct>0).length,lbl:'Has Missing'},
+    {val:columnInfo.reduce((a,c)=>a+c.missing,0),lbl:'Missing Cells'}
+  ];
+  return `<div class="metric-row">${items.map(i=>`<div class="metric-card"><div class="metric-val">${i.val}</div><div class="metric-lbl">${i.lbl}</div></div>`).join('')}</div>`;
+}
+
+async function processFile(file){
+  setKernel('busy');
+  const text = await file.text();
+  let parsed;
+  try{
+    if(file.name.endsWith('.json')){
+      const arr = JSON.parse(text);
+      const headers = Object.keys(arr[0]||{});
+      const rows = arr.map(o=>headers.map(h=>String(o[h]??'')));
+      parsed = {headers,rows};
+    } else {
+      parsed = parseCSV(text);
+    }
+  } catch(e){
+    addCell('❌ Parse Error','tag-error','agent.load_file("'+file.name+'")',`Failed to parse file: ${e.message}`,'');
+    setKernel('error');
+    return;
+  }
+  csvData = parsed;
+  columnInfo = buildColumnInfo(parsed.headers, parsed.rows);
+
+  addCell('📂 Load Dataset','tag-data',`agent.load("${file.name}")`,
+    renderMetrics(parsed.headers, parsed.rows));
+
+  addCell('🔍 Schema Analysis','tag-agent','agent.analyze_schema()',
+    renderColumnTable(columnInfo));
+
+  const outId = addLoadingCell('🤖 Agent Insights','tag-agent','agent.generate_eda_insights()');
+  setKernel('busy');
+
+  try{
+    const insight = await callClaude(
+      'You are an expert Data Scientist AI Agent. Be concise and insightful. Format your response as a short numbered list of key observations, potential data issues, and recommended next steps. Max 200 words.',
+      buildDataContext()+'\n\nProvide EDA insights, data quality observations, and 3 recommended next actions.'
+    );
+    updateCellOutput(outId,`<div class="insight-block">${escHtml(insight)}</div>`,'prose');
+  } catch(e){
+    updateCellOutput(outId,'⚠️ Could not reach Claude API. Check your connection.');
+  }
+
+  document.getElementById('upload-zone').style.display='none';
+  document.getElementById('quick-tasks').style.display='block';
+  document.getElementById('prompt-section').style.display='block';
+  const chips = document.getElementById('chips-wrap');
+  chips.innerHTML = QUICK_TASKS.map(t=>`<span class="task-chip" onclick="setPrompt('${t}')">${t}</span>`).join('');
+  setKernel('done');
+}
+
+function setPrompt(text){
+  document.getElementById('user-prompt').value = text;
+  document.getElementById('user-prompt').focus();
+}
+
+async function runPrompt(){
+  const prompt = document.getElementById('user-prompt').value.trim();
+  if(!prompt||isRunning) return;
+  if(!csvData){alert('Please upload a dataset first.');return;}
+  isRunning=true;
+  document.getElementById('run-btn').disabled=true;
+  setKernel('busy');
+  document.getElementById('user-prompt').value='';
+
+  const outId = addLoadingCell('🤖 Agent Task','tag-agent', `agent.run("""${prompt}""")`);
+
+  const sys = `You are an expert autonomous Data Science AI Agent embedded in a Jupyter-style notebook.
+You receive the user's dataset summary and a task. Respond with:
+1. Brief plan (1-2 lines)
+2. Python-style pseudocode or analysis steps (with # comments)
+3. Key findings or results in plain English
+
+Be specific to the actual column names and data. Keep response under 350 words. Use plain text, no markdown.`;
+
+  try{
+    const result = await callClaude(sys, buildDataContext()+'\n\nTask: '+prompt);
+    updateCellOutput(outId,`<div class="insight-block">${escHtml(result)}</div>`,'prose');
+  } catch(e){
+    updateCellOutput(outId,'⚠️ Agent error: '+e.message);
+    setKernel('error');
+  }
+  isRunning=false;
+  document.getElementById('run-btn').disabled=false;
+  setKernel('done');
+}
+
+document.getElementById('file-input').addEventListener('change',e=>{
+  if(e.target.files[0]) processFile(e.target.files[0]);
+});
+const uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.style.borderColor='#7F77DD'});
+uz.addEventListener('dragleave',()=>{uz.style.borderColor=''});
+uz.addEventListener('drop',e=>{
+  e.preventDefault();uz.style.borderColor='';
+  if(e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+});
+document.getElementById('user-prompt').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) runPrompt();
+});
+</script>
